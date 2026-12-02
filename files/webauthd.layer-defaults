@@ -1,0 +1,14 @@
+#!/bin/sh
+#
+# 首次启动 / 恢复出厂后，按硬件实际形态初始化认证层级：
+#   /etc/bridge.mode 存在 -> 二层桥接 AP，保持 webauthd.conf 默认值 2
+#   不存在               -> 三层网关，改为 3
+# uci-defaults 只在首次启动执行一次，之后尊重用户/云端的显式配置。
+[ -f /etc/bridge.mode ] && exit 0
+
+[ "$(uci -q get webauthd.generic.layer)" = "3" ] && exit 0
+
+uci -q set webauthd.generic.layer='3'
+uci -q commit webauthd
+logger -t webauthd "no /etc/bridge.mode, layer initialized to 3"
+exit 0
